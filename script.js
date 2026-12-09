@@ -18,18 +18,23 @@ const operatorbtns = [addbtn, subtractbtn, multiplybtn, dividebtn];
 const equalbtn = document.getElementById("equaltobtn");
 const clearbtn = document.getElementById("clear");
 
-let numA = null;
-let numB = null;
+let numA = "";
+let numB = "";
 let operator;
+let shouldResetDisplay = false;
 
 numbtns.forEach((numbtn) => {
   numbtn.addEventListener("click", () => {
-    if (numA !== null) {
-      numB = numbtn.id;
+    if (shouldResetDisplay) {
+      numA = "";
+      shouldResetDisplay = false;
+    }
+    if (operator !== undefined) {
+      numB += numbtn.id;
       display.innerText = numB;
       console.log("NumB val:", numB);
     } else {
-      numA = numbtn.id;
+      numA += numbtn.id;
       display.innerText = numA;
       console.log("NumA val:", numA);
     }
@@ -38,19 +43,39 @@ numbtns.forEach((numbtn) => {
 
 operatorbtns.forEach((operatorbtn) => {
   operatorbtn.addEventListener("click", () => {
-    operator = operatorbtn.innerText;
-    display.innerText = operator;
-    console.log("operator val:", operator);
+    shouldResetDisplay = false;
+    if (numA != "") {
+      if (numA !== "" && numB !== "") {
+        let result = operate(numA, operator, numB);
+        if (result === "") return;
+        display.innerText = Math.round(result * 1000) / 1000;
+        numA = result;
+        numB = "";
+      }
+      operator = operatorbtn.innerText;
+      console.log("operator val:", operator);
+    }
   });
 });
 
 equalbtn.addEventListener("click", () => {
-  let result = operate(numA, operator, numB);
-  display.innerText = result;
+  if (numA !== "" && numB !== "" && operator !== undefined) {
+    let result = operate(numA, operator, numB);
+    if (result === "") return;
+    display.innerText = Math.round(result * 1000) / 1000;
+    numA = result;
+    numB = "";
+    operator = undefined;
+    shouldResetDisplay = true;
+    console.log("numA is result:", result);
+  }
 });
 
 clearbtn.addEventListener("click", () => {
   display.innerText = "";
+  numA = "";
+  numB = "";
+  operator = undefined;
 });
 
 function add(operandA, operandB) {
@@ -74,16 +99,25 @@ function divide(operandA, operandB) {
     const res = operandA / operandB;
     console.log("DIVIDE:", res);
     return res;
+  } else {
+    alert("Nice try");
+    numA = "";
+    numB = "";
+    operator = undefined;
+    display.innerText = "";
+    return "";
   }
 }
 function operate(num1, operator, num2) {
+  let numA = Number(num1);
+  let numB = Number(num2);
   if (operator == "+") {
-    return add(num1, num2);
+    return add(numA, numB);
   } else if (operator == "-") {
-    return subtract(num1, num2);
+    return subtract(numA, numB);
   } else if (operator == "*") {
-    return multiply(num1, num2);
+    return multiply(numA, numB);
   } else {
-    return divide(num1, num2);
+    return divide(numA, numB);
   }
 }
